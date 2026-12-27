@@ -1,0 +1,55 @@
+# Pronóstico de ventas semanal (datos ficticios).
+#   docker compose up -d --build   ->  front :5170 · api :8007 · db :5436
+# Los puertos se atan a 127.0.0.1 a propósito: la API no tiene autenticación.
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: pronostico-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:?Falta DB_USER en .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en .env}
+      POSTGRES_DB: ${DB_NAME:-pronostico}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5436}:5432"
+    volumes:
+      - pronostico-datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME:-pronostico}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./service
+    container_name: pronostico-api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME:-pronostico}
+      DATOS_DIR: /datos
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5170}
+      ENTRENAMIENTO_RONDAS: ${ENTRENAMIENTO_RONDAS:-400}
+      BACKTEST_ORIGENES: ${BACKTEST_ORIGENES:-8}
+      OMP_NUM_THREADS: ${OMP_NUM_THREADS:-4}
+    volumes:
+      - ./datos:/datos:ro
+    ports:
+      - "127.0.0.1:${HOST_PORT:-8007}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  front:
+    build:
+      context: ./front
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8007}
+    container_name: pronostico-front
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${FRONT_PORT:-5170}:80"
+    depends_on:
+      - api
+
+volumes:
+  pronostico-datos:

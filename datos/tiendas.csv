@@ -1,0 +1,6 @@
+tienda_id,nombre,ciudad,tipo
+1,Lima Centro,Lima,FISICA
+2,Miraflores,Lima,FISICA
+3,Arequipa,Arequipa,FISICA
+4,Trujillo,Trujillo,FISICA
+5,Tienda online,Lima,ONLINE
