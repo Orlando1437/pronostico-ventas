@@ -13,3 +13,6 @@ def _vacio_es_nada(valor):
 
 # Un formulario puede mandar "tienda_id=" o "desde=": se toma como no enviado.
 VacioEsNada = BeforeValidator(_vacio_es_nada)
+
+# Textos de filtro sin caracteres de control: PostgreSQL rechaza el byte nulo (\x00) y daba 500 en vez de 422.
+SIN_CONTROL = r"^[^\x00-\x1f]*$"

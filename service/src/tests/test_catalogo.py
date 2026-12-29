@@ -46,3 +46,10 @@ def test_cors(client):
     assert r.headers["access-control-allow-origin"] == "http://localhost:5170"
     otro = client.get("/health", headers={"Origin": "http://ejemplo.test"})
     assert "access-control-allow-origin" not in otro.headers
+
+
+def test_filtro_con_caracter_nulo_da_422(client):
+    # PostgreSQL rechaza el byte nulo: antes daba 500 y cortaba la conexión.
+    for ruta in ("/api/productos?categoria=%00", "/api/pronosticos/resumen?categoria=a%00b"):
+        r = client.get(ruta)
+        assert r.status_code == 422 and r.json()["code"] == "DATOS_INVALIDOS"

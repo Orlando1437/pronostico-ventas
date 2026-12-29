@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.dependencies.database import get_db
-from app.routers.parametros import Id, VacioEsNada
+from app.routers.parametros import SIN_CONTROL, Id, VacioEsNada
 from app.schemas.pronostico import ResumenRead, SerieRead
 from app.services import pronostico_service
 
@@ -28,7 +28,7 @@ def resumen(
     agrupar: Literal["producto", "categoria", "tienda"] = "producto",
     desde: Annotated[date | None, VacioEsNada, Query()] = None,
     hasta: Annotated[date | None, VacioEsNada, Query()] = None,
-    categoria: Annotated[str | None, Query(max_length=60)] = None,
+    categoria: Annotated[str | None, Query(max_length=60, pattern=SIN_CONTROL)] = None,
     tienda_id: Annotated[Id | None, VacioEsNada, Query()] = None,
     limite: Annotated[int, Query(ge=1, le=500)] = 20,
     entrenamiento_id: Annotated[Id | None, VacioEsNada, Query()] = None,
